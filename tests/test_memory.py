@@ -24,6 +24,26 @@ class TestHelpers(TestCase):
         for key in ('chief_complaint','present_illness','plan.advice'):
             self.assertNotIn(key,TERM_FIELDS|CORRECTION_FIELDS)
 
+    def test_edit_medication_learns_corrected_drug_name_as_hotword(self):
+        from contextlib import nullcontext
+        from unicare_scribe.adapters.memory import DoctorMemory
+        class FakeEngine:
+            def begin(self): return nullcontext(object())
+        mem = DoctorMemory(FakeEngine(), 'scribe')
+        bumped = []
+        mem._lock = lambda c, a: None
+        mem._enabled = lambda c, a: True
+        mem._purge = lambda c, a: None
+        mem._bump = lambda c, a, d, kind, term, source='': bumped.append((kind, term, source))
+        before = {'facts': [{'fact_id': 'f1', 'item_id': 'm1', 'field_key': 'plan.medications.name',
+                             'source': 'transcribed', 'value': {'kind': 'text', 'text': '阿模西林胶囊'}}]}
+        payload = {'item_id': 'm1', 'fields': [{'field_key': 'plan.medications.name',
+                                                'value': {'kind': 'text', 'text': '阿莫西林胶囊'}}]}
+        learned = mem.learn(object(), 'd1', 'edit-medication', payload, before, None)
+        self.assertEqual(learned, 2)
+        self.assertIn(('term', '阿莫西林胶囊', ''), bumped)
+        self.assertIn(('correction', '阿莫', '阿模'), bumped)
+
 
 class TestAsrContext(TestCase):
     def test_context_is_system_message_and_sanitized(self):

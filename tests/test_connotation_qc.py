@@ -207,3 +207,23 @@ class TestFieldCheck(TestCase):
                        ({'base_revision':2,'field_key':'chief_complaint','text':'x','extra':1},'invalid_contract')):
             with self.assertRaises(ApplicationError) as e:self.qc.field_check(DRAFT,self.s,p)
             self.assertEqual(e.exception.code,code)
+
+    def test_client_streams_bounded_response_and_logs_safe_failure(self):
+        import httpx
+        from unittest.mock import patch
+        original=httpx.Client
+        class HugeBody(httpx.SyncByteStream):
+            def __iter__(self):yield b'x'*2_000_001
+        def client(**kwargs):
+            return original(transport=httpx.MockTransport(lambda req:httpx.Response(200,stream=HugeBody())),**kwargs)
+        c=MeddocqcClient('http://qc','secret-api-key')
+        with patch('httpx.Client',side_effect=client):
+            self.assertEqual(c._post('/v1/qc/text',{}),(502,None))
+        broken=MeddocqcClient('http://qc','secret-api-key',transport=lambda path,payload:(_ for _ in ()).throw(OSError('conn refused')))
+        with self.assertLogs('unicare_scribe.adapters.qc.meddocqc',level='WARNING') as cm:
+            with self.assertRaises(ApplicationError) as caught:
+                broken.post('/v1/qc/text',{})
+        self.assertEqual(caught.exception.code,'qc_unavailable')
+        joined='\n'.join(cm.output)
+        self.assertIn('meddocqc_request_failed',joined)
+        self.assertNotIn('secret-api-key',joined)

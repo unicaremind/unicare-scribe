@@ -12,9 +12,12 @@ Boundaries:
 from __future__ import annotations
 
 import json
+import logging
 import threading
 import time
 from uuid import UUID
+
+logger = logging.getLogger(__name__)
 
 from ...application.errors import ApplicationError
 from ...application.external_qc import snapshot_binding
@@ -183,19 +186,25 @@ class MeddocqcClient:
 
     def _post(self, path, payload):
         import httpx
+        headers = {'Authorization': 'Bearer ' + self.key, 'Accept-Encoding': 'identity'}
         with httpx.Client(timeout=self.timeout, follow_redirects=False, trust_env=False) as client:
-            r = client.post(self.base + path, json=payload, headers={'Authorization': 'Bearer ' + self.key})
-        if len(r.content) > 2_000_000:
-            return 502, None
+            with client.stream('POST', self.base + path, json=payload, headers=headers) as r:
+                content = bytearray()
+                for chunk in r.iter_raw():
+                    if len(content) + len(chunk) > 2_000_000:
+                        return 502, None
+                    content.extend(chunk)
+                status = r.status_code
         try:
-            return r.status_code, r.json()
-        except ValueError:
-            return r.status_code, None
+            return status, json.loads(content)
+        except (ValueError, UnicodeError):
+            return status, None
 
     def post(self, path, payload):
         try:
             return self.transport(path, payload)
-        except Exception:
+        except Exception as exc:
+            logger.warning('meddocqc_request_failed path=%s error=%s', path, type(exc).__name__)
             raise ApplicationError('qc_unavailable', 503) from None
 
 

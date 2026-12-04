@@ -257,7 +257,11 @@ class DoctorMemory:
                     for field in payload.get('fields') or []:
                         f = group.get(field.get('field_key')); v = field.get('value') or {}
                         if f and f.get('source') == 'transcribed' and f['value'].get('kind') == 'text' and v.get('kind') == 'text':
-                            pairs += correction_pairs(f['value']['text'], v.get('text'))
+                            found = correction_pairs(f['value']['text'], v.get('text'))
+                            pairs += found
+                            term = clean_term(v.get('text')) if found and f['field_key'] in TERM_FIELDS else None
+                            if term:
+                                self._bump(c, actor, draft_id, 'term', term); learned += 1
                 for wrong, right in pairs[:6]:
                     self._bump(c, actor, draft_id, 'correction', right, wrong); learned += 1
             self._purge(c, actor)
