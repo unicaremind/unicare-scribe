@@ -56,6 +56,26 @@ class TestAdapter(TestCase):
         with self.assertRaises(ValueError):
             MedicationCheck('http://x', 'short')
 
+    def test_streams_bounded_response_and_logs_safe_failure(self):
+        import httpx
+        from unittest.mock import patch
+        original = httpx.Client
+        class HugeBody(httpx.SyncByteStream):
+            def __iter__(self): yield b'x' * 500_001
+        def client(**kwargs):
+            return original(transport=httpx.MockTransport(lambda req: httpx.Response(200, stream=HugeBody())), **kwargs)
+        mc = MedicationCheck('http://x', KEY)
+        with patch('httpx.Client', side_effect=client):
+            self.assertEqual(mc._post({}), (502, None))
+        broken = MedicationCheck('http://x', KEY, transport=lambda p: (_ for _ in ()).throw(OSError('conn refused')))
+        with self.assertLogs('unicare_scribe.adapters.safety.medication', level='WARNING') as cm:
+            with self.assertRaises(ApplicationError) as caught:
+                broken.check(SNAP)
+        self.assertEqual(caught.exception.code, 'medcheck_unavailable')
+        joined = '\n'.join(cm.output)
+        self.assertIn('medcheck_request_failed', joined)
+        self.assertNotIn(KEY, joined)
+
 
 class TestRoute(TestCase):
     setUp = _qc_tests.TestHTTP.setUp

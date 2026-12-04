@@ -7,7 +7,11 @@ current/stale against a fresh snapshot read after the provider returns. The stud
 and report `reviewed=false` while they are seed rules awaiting pharmacist sign-off; that flag is passed on
 so the UI can say so.
 """
+import json
+import logging
 from ...application.errors import ApplicationError
+
+logger = logging.getLogger(__name__)
 
 ALLERGY = 'allergy'
 MED_NAME = 'plan.medications.name'
@@ -50,14 +54,19 @@ class MedicationCheck:
 
     def _post(self, payload):
         import httpx
+        headers = {'X-Service-Key': self.key, 'Accept-Encoding': 'identity'}
         with httpx.Client(timeout=self.timeout, follow_redirects=False, trust_env=False) as client:
-            r = client.post(self.base + '/api/v1/medication-check', json=payload, headers={'X-Service-Key': self.key})
-        if len(r.content) > 500_000:
-            return 502, None
+            with client.stream('POST', self.base + '/api/v1/medication-check', json=payload, headers=headers) as r:
+                content = bytearray()
+                for chunk in r.iter_raw():
+                    if len(content) + len(chunk) > 500_000:
+                        return 502, None
+                    content.extend(chunk)
+                status = r.status_code
         try:
-            return r.status_code, r.json()
-        except ValueError:
-            return r.status_code, None
+            return status, json.loads(content)
+        except (ValueError, UnicodeError):
+            return status, None
 
     def check(self, snapshot):
         payload, by_drug, by_allergy = request_from(snapshot)
@@ -67,7 +76,8 @@ class MedicationCheck:
             return dict(base, ruleset_version=None, reviewed=None)
         try:
             status, body = self.transport(payload)
-        except Exception:
+        except Exception as exc:
+            logger.warning('medcheck_request_failed error=%s', type(exc).__name__)
             raise ApplicationError('medcheck_unavailable', 503) from None
         if status != 200 or not isinstance(body, dict) or not isinstance(body.get('findings'), list):
             raise ApplicationError('medcheck_unavailable', 503)
