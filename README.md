@@ -1,5 +1,7 @@
 # unicare-scribe
 
+[English](README.en.md)
+
 门诊病历口述助手 —— **确定性核心 + 无 HIS 草稿工作台**。
 
 **文档入口**：[设计与交付导航](docs/README.md)区分 F1.1 目标、PostgreSQL Core 与 SQLite 旧工作台；[2026-09-29 对账](docs/DESIGN-REVIEW-2026-09-29.md)记录当前源码与历史文档差异。下文旧实现状态与运行说明须按入口阅读，不用累计测试数量或接口存在推断真机验收。
