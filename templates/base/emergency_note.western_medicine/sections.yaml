@@ -1,0 +1,10 @@
+# 门诊病历正文的段落顺序。overlay 只能 reorder，不能增删。
+sections:
+  - chief_complaint
+  - present_illness
+  - interval_history
+  - past_history
+  - physical_exam
+  - auxiliary
+  - diagnosis
+  - plan

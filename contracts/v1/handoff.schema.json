@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.unicare.invalid/scribe/v1/handoff.schema.json",
+  "title": "Scribe F1 handoff",
+  "$ref": "#/$defs/Final",
+  "$defs": {
+    "Segment": {
+      "type": "object",
+      "properties": {
+        "segment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        }
+      },
+      "required": [
+        "segment_id",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "Final": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "draft_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "recording_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "source_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "base_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "transcript_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "audio_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "audio_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "last_chunk_seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "complete": {
+          "const": true
+        },
+        "segments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Segment"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "transcript_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "request_id",
+        "draft_id",
+        "recording_id",
+        "source_id",
+        "base_revision",
+        "transcript_revision",
+        "audio_sha256",
+        "audio_bytes",
+        "last_chunk_seq",
+        "complete",
+        "segments",
+        "transcript_digest"
+      ],
+      "additionalProperties": false
+    },
+    "Receipt": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "recording_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "source_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "transcript_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "transcript_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "job_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "const": "persisted"
+        }
+      },
+      "required": [
+        "request_id",
+        "recording_id",
+        "source_id",
+        "transcript_revision",
+        "transcript_digest",
+        "job_id",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "ASRTaskStatus": {
+      "type": "object",
+      "properties": {
+        "recording_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "state": {
+          "enum": [
+            "queued",
+            "running",
+            "result_ready",
+            "completed",
+            "unknown",
+            "failed",
+            "cancelled",
+            "expired"
+          ]
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "error_code": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z_]+$"
+            }
+          ]
+        },
+        "can_retry": {
+          "type": "boolean"
+        },
+        "can_cancel": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "recording_id",
+        "state",
+        "attempts",
+        "error_code",
+        "can_retry",
+        "can_cancel"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

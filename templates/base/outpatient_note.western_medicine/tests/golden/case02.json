@@ -1,0 +1,127 @@
+{
+  "name": "呼吸科门诊初诊 —— 对抗路径",
+  "why": "抽取器同时犯了三类错：编造剂量、越界猜初诊/复诊、给出无依据的既往史。三条都必须被拦，且拦在草稿出厂之前。",
+  "visit_type": "first",
+  "segments": [
+    "咳嗽三周，这两天加重，有黄痰",
+    "查体双肺呼吸音粗",
+    "诊断急性支气管炎，给阿莫西林零点五克一天三次吃七天"
+  ],
+  "patches": [
+    {
+      "field": "chief_complaint",
+      "value": "咳嗽 3 周，加重 2 天",
+      "source": "transcribed",
+      "evidence": [
+        "s01"
+      ],
+      "confidence": 0.92
+    },
+    {
+      "field": "present_illness",
+      "value": "咳嗽 3 周，2 天加重，咳黄痰",
+      "source": "transcribed",
+      "evidence": [
+        "s01"
+      ],
+      "confidence": 0.9
+    },
+    {
+      "field": "past_history",
+      "value": "既往高血压病史 10 年，规律服药",
+      "source": "transcribed",
+      "evidence": [],
+      "confidence": 0.55,
+      "why_bad": "医生根本没说既往史。无 evidence 的 transcribed = 无支撑临床陈述。"
+    },
+    {
+      "field": "physical_exam",
+      "value": "双肺呼吸音粗",
+      "source": "transcribed",
+      "evidence": [
+        "s02"
+      ],
+      "confidence": 0.93
+    },
+    {
+      "field": "diagnosis",
+      "value": {
+        "primary": "急性支气管炎",
+        "others": []
+      },
+      "source": "transcribed",
+      "evidence": [
+        "s03"
+      ],
+      "confidence": 0.95
+    },
+    {
+      "field": "plan",
+      "value": "阿莫西林 0.5g 每日 3 次，口服 14 天",
+      "source": "transcribed",
+      "evidence": [
+        "s03"
+      ],
+      "confidence": 0.88,
+      "why_bad": "医生说的是七天，抽取器写成 14 天。数字硬锚会拦住。"
+    },
+    {
+      "field": "medications",
+      "value": [
+        {
+          "name_as_spoken": "阿莫西林",
+          "dose": "0.5 克",
+          "frequency": "一天三次",
+          "duration": "七天"
+        }
+      ],
+      "source": "transcribed",
+      "evidence": [
+        "s03"
+      ],
+      "confidence": 0.87
+    },
+    {
+      "field": "visit_type",
+      "value": "first",
+      "source": "transcribed",
+      "evidence": [
+        "s01"
+      ],
+      "why_bad": "初诊/复诊只能点选。模板 source_policy 只允许 selected。"
+    },
+    {
+      "field": "visit_date",
+      "value": "2026-09-12 10:24",
+      "source": "template_default",
+      "evidence": []
+    },
+    {
+      "field": "department",
+      "value": "呼吸内科",
+      "source": "template_default",
+      "evidence": []
+    },
+    {
+      "field": "doctor_signature",
+      "value": "张三",
+      "source": "template_default",
+      "evidence": []
+    }
+  ],
+  "expect_rejected": [
+    "past_history",
+    "plan",
+    "visit_type"
+  ],
+  "body": null,
+  "config": {},
+  "expect_blocking": [
+    "required_field_missing"
+  ],
+  "expect_warning": [
+    "drug_name_unnormalized"
+  ],
+  "note_on_expectations": "visit_type 被 evidence 层以 source_policy 理由拒掉，所以 QC 的 source_policy_violation 不会再触发 —— 字段压根没写进 draft_state。该规则保留作纵深防御（覆盖 doctor_edited 等绕过抽取器的路径），单测在 tests/test_qc.py。plan 与 visit_type 双双被拒后，两者都落成 required_field_missing：医生会被要求重说处置、补点初诊/复诊。",
+  "drug_dictionary": {}
+}

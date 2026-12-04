@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+*.egg-info/
+.env
+
+miniprogram/project.private.config.json
+.local/
+build/
+*.sqlite3
+*.sqlite3-*
+
+# Claude Code session artifacts (scratch previews, screenshots, already-applied patches)
+Claude outputs/

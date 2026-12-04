@@ -1,0 +1,129 @@
+{
+  "name": "呼吸科门诊初诊 —— 干净路径",
+  "why": "确认一份完全合规的口述能一路走通，没有任何 BLOCKING。这是烦扰度的基线：干净输入不该打扰医生。",
+  "visit_type": "first",
+  "segments": [
+    "患者男性，咳嗽三周了，这两天加重，咳黄痰",
+    "没有发热，没有胸痛，既往体健",
+    "查体双肺呼吸音粗，未闻及干湿啰音",
+    "诊断急性支气管炎",
+    "给阿莫西林零点五克，一天三次，吃七天"
+  ],
+  "patches": [
+    {
+      "field": "chief_complaint",
+      "value": "咳嗽 3 周，加重 2 天",
+      "source": "transcribed",
+      "evidence": [
+        "s01"
+      ],
+      "confidence": 0.93
+    },
+    {
+      "field": "present_illness",
+      "value": "咳嗽 3 周，这 2 天加重，咳黄痰，无发热，无胸痛",
+      "source": "transcribed",
+      "evidence": [
+        "s01",
+        "s02"
+      ],
+      "confidence": 0.9
+    },
+    {
+      "field": "past_history",
+      "value": "既往体健",
+      "source": "transcribed",
+      "evidence": [
+        "s02"
+      ],
+      "confidence": 0.95
+    },
+    {
+      "field": "physical_exam",
+      "value": "双肺呼吸音粗，未闻及干湿啰音",
+      "source": "transcribed",
+      "evidence": [
+        "s03"
+      ],
+      "confidence": 0.94
+    },
+    {
+      "field": "diagnosis",
+      "value": {
+        "primary": "急性支气管炎",
+        "others": []
+      },
+      "source": "transcribed",
+      "evidence": [
+        "s04"
+      ],
+      "confidence": 0.96
+    },
+    {
+      "field": "plan",
+      "value": "阿莫西林 0.5 克，一天三次，吃七天",
+      "source": "transcribed",
+      "evidence": [
+        "s05"
+      ],
+      "confidence": 0.91
+    },
+    {
+      "field": "medications",
+      "value": [
+        {
+          "name_as_spoken": "阿莫西林",
+          "dose": "0.5 克",
+          "frequency": "一天三次",
+          "duration": "七天"
+        }
+      ],
+      "source": "transcribed",
+      "evidence": [
+        "s05"
+      ],
+      "confidence": 0.9
+    },
+    {
+      "field": "visit_type",
+      "value": "first",
+      "source": "selected",
+      "evidence": []
+    },
+    {
+      "field": "visit_date",
+      "value": "2026-09-12 10:24",
+      "source": "template_default",
+      "evidence": []
+    },
+    {
+      "field": "department",
+      "value": "呼吸内科",
+      "source": "template_default",
+      "evidence": []
+    },
+    {
+      "field": "doctor_signature",
+      "value": "张三",
+      "source": "template_default",
+      "evidence": []
+    }
+  ],
+  "expect_rejected": [],
+  "body": "主诉：咳嗽 3 周，加重 2 天。现病史：咳嗽 3 周，这 2 天加重，咳黄痰，无发热，无胸痛。既往史：既往体健。查体：双肺呼吸音粗，未闻及干湿啰音。诊断：急性支气管炎。处置：阿莫西林胶囊 0.5g 每日 3 次，口服 7 天。",
+  "config": {
+    "template_numbers": [
+      "2026",
+      "09",
+      "12",
+      "10",
+      "24"
+    ]
+  },
+  "expect_blocking": [],
+  "expect_warning": [],
+  "drug_dictionary": {
+    "阿莫西林": "阿莫西林胶囊"
+  },
+  "note_on_expectations": "抽取器沿用医生原词（「吃七天」而不是「口服 7 天」），润色是 composer 的活。name_normalized 不由抽取器给出 —— 它来自本院药品字典，转写里没有这几个字，算进 evidence 锚定就会把合法抽取判成编造。"
+}

@@ -1,0 +1,30 @@
+# QC 运行参数。规则本身是代码（services/core/unicare_scribe/qc/rules.py），
+# 这里只放阈值和措辞表 —— 可以按医院调，调不出新的临床判断。
+
+low_confidence: 0.70
+
+follow_up_markers:
+  - 复诊
+  - 复查
+  - 随诊
+  - 门诊随访
+  - 回报
+  - 结果出来
+
+# 允许出现在正文但不来自 draft_state 的数值（骨架/日期占位）。
+# 保持为空是默认姿态：每加一个，就多一处 composer 可以塞进事实的缝。
+allow_extra_numbers: []
+
+# —— 院级质控口径（ARCHITECTURE §4.6.0，v1.2）——————————————
+#
+# 诊断/操作名的「要素完整性」不是法规要求：门诊病历的法定要求是
+# 《病历书写基本规范》第十三条，它只要求写"诊断"，对诊断名要素没有任何规定。
+# （此前误引《住院病案首页数据填写质量规范（暂行）》第九条、第二十二条 —— 那是住院首页的。）
+#
+# 所以它在 base 里**默认关闭**，由各院 overlay 显式打开并给出自己的口径。
+# 措辞一律是"本院质控口径要求…"，不说"不符合规范"。
+
+naming_elements:
+  enabled: false            # 各院 overlay 用 set_default 打开
+  severity: warning         # 永不 blocking —— 它不是法规要求
+  message_prefix: "本院质控口径要求"

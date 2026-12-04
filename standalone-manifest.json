@@ -1,0 +1,10 @@
+{
+  "name": "unicare-scribe",
+  "standalone_ready": true,
+  "contract_owner": "unicare-os/shared/contracts",
+  "contract_modules": [
+    "unicare_kernel.tenant"
+  ],
+  "runtime_dependency_on_unicareos": false,
+  "note": "运行时对 UnicareOS 服务零依赖（ARCHITECTURE §13.9）。允许依赖 unicare_kernel（纯契约，import 闭包不触达 kernel.*），禁止 unicare_sdk.data/governance/intelligence/infra —— 实测 146 文件 387 处反向 import kernel.*，见 unicare-os claude/finding-SDK反向导入kernel-146文件387处.md"
+}

@@ -1,0 +1,125 @@
+# 门诊字段清单（ARCHITECTURE §3.4），按来源分三类。
+#
+# source_policy 是硬约束：抽取器给出不在集合里的 source，
+# QC 的 source_policy_violation 会 BLOCKING。
+#
+# 注意没有任何字段声明 requires_clinical_inference —— 声明了也会被 template.py 拒绝。
+
+fields:
+
+  # —— 一类：口述抽取 ——————————————————————————————
+  chief_complaint:
+    label: 主诉
+    required: true
+    type: text
+    max_chars: 40
+    source_policy: [transcribed, doctor_edited]
+
+  present_illness:
+    label: 现病史
+    required: true
+    type: text
+    source_policy: [transcribed, doctor_edited]
+
+  interval_history:
+    label: 上次诊疗后的病情变化
+    required: false
+    type: text
+    source_policy: [transcribed, doctor_edited]
+    note: 复诊时由工作流强制必填；初诊可留空。
+
+  past_history:
+    label: 既往史
+    required: false
+    type: text
+    source_policy: [transcribed, picked_local, doctor_edited]
+
+  physical_exam:
+    label: 查体
+    required: true
+    type: text
+    source_policy: [transcribed, doctor_edited]
+    note: 《规范》第八条要求阳性体征与必要的阴性体征；本字段只记录医生说出口的内容。
+
+  temperature:
+    label: 体温
+    required: false
+    type: text
+    unit_required: true
+    source_policy: [transcribed, doctor_edited]
+
+  blood_pressure:
+    label: 血压
+    required: false
+    type: text
+    unit_required: true
+    source_policy: [transcribed, doctor_edited]
+
+  auxiliary:
+    label: 辅助检查
+    required: false
+    type: text
+    source_policy: [transcribed, doctor_edited]
+
+  diagnosis:
+    label: 诊断
+    required: true
+    type: object
+    schema:
+      primary: text          # 主诊断名称；ICD 编码不在此生成
+      others: list[text]
+    source_policy: [transcribed, doctor_edited]
+
+  plan:
+    label: 处置
+    required: true
+    type: text
+    source_policy: [transcribed, picked_local, doctor_edited]
+
+  medications:
+    label: 用药
+    required: false
+    type: list[object]
+    item_identity: item_id   # 列表项的稳定身份；显示路径 medications[1] 不作为身份
+    schema:
+      item_id: text          # 稳定身份。删除/重排列表时，待执行的修改不会转移到另一个对象
+      name_as_spoken: text   # 医生口述原文，永不覆盖
+      name_normalized: text  # 匹配本院药品字典的结果；匹配不上就留空
+      dose: text
+      frequency: text
+      duration: text
+    source_policy: [transcribed, picked_local, doctor_edited]
+
+  examinations:
+    label: 开立检查
+    required: false
+    type: list[text]
+    source_policy: [transcribed, doctor_edited]
+
+  # —— 二类：界面点选 ——————————————————————————————
+  visit_type:
+    label: 就诊类型
+    required: true
+    type: enum
+    values: [first, follow_up]
+    source_policy: [selected]
+    note: 初诊/复诊只能点，不能猜。猜错会导致复诊路径（§1.0.4）整个走偏。
+
+  # —— 三类：模板默认 / 系统填充 ——————————————————————
+  visit_date:
+    label: 就诊时间
+    required: true
+    type: datetime
+    source_policy: [template_default, doctor_edited]
+
+  department:
+    label: 科别
+    required: true
+    type: text
+    source_policy: [template_default, doctor_edited]
+
+  doctor_signature:
+    label: 医师签名
+    required: true
+    type: text
+    source_policy: [template_default, doctor_edited]

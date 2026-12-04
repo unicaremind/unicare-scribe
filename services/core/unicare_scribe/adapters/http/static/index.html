@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unicare Scribe · 草稿审核</title><link rel="stylesheet" href="/assets/style.css"><script src="/assets/app.js" defer></script></head>
+<body>
+<header><a href="/" class="brand">unicare<span>scribe</span></a><span class="edition">临床口述 / 草稿审核</span><button id="logout" hidden>退出并清空</button></header>
+<main>
+<section id="login" class="entry"><p class="eyebrow">THE REVIEW DESK</p><h1>每一句记录，<br>都经你确认。</h1><p class="intro">对照原文，核实事实，再生成待输出正文。<br>当前版本支持草稿审核，录音上传与设备输入尚未接通。</p><form id="login-form"><label for="credential">访问凭证</label><input id="credential" type="password" autocomplete="off" required placeholder="输入管理员签发的凭证"><button class="primary">进入审核台 →</button></form><p class="fine">凭证仅保留在当前页面内存中。刷新或退出后需重新输入。</p></section>
+<p id="status" role="status" aria-live="polite"></p><button id="retry" hidden>重试同一请求</button>
+<section id="desk" hidden>
+<div class="desk-heading"><div><p class="eyebrow">REVIEW WORKSPACE</p><h1>草稿审核台</h1></div><p class="fine">临时草稿 · 必须人工审核<br>确认记录不代表已写入 HIS</p></div>
+<div class="toolbar"><form id="create-form"><label for="visit">就诊类型</label><select id="visit"><option value="first">初诊</option><option value="follow_up">复诊</option></select><button>创建草稿</button></form><form id="open-form"><label for="draft-id">草稿编号</label><input id="draft-id" required placeholder="UUID" autocomplete="off"><button>打开</button></form><button id="refresh">刷新</button><button id="mic">麦克风试音</button></div>
+<section aria-label="我的有效草稿"><button id="list-drafts" type="button">找回我的草稿</button><div id="draft-list"></div><button id="more-drafts" type="button" hidden>下一页</button></section>
+<p class="notice">录音上传尚未接通。新草稿需由可信网关提交转写后才能审核；试音仅检查本机麦克风，不上传音频。</p>
+<section id="asr-tasks" aria-label="录音识别状态"></section>
+<button id="recover-initial" hidden>从已保存原文手工整理</button><div id="content" hidden><div class="draft-meta"><span id="revision"></span><span id="expiry"></span></div>
+<div class="columns"><section class="paper"><p class="eyebrow">01 / NOTE</p><h2>病历正文</h2><pre id="body"></pre><h3>逐项核实</h3><p class="fine">勾选表示已对照证据。修改会保存为医生修订。</p><div id="facts"></div><button id="undo-medication-delete" type="button" hidden>撤销最近一次用药删除</button><button id="create-medication" type="button">新增整条用药</button><button id="review" class="primary">审核勾选项</button><details><summary>补充事实</summary><form id="add-form"><label for="add-field">字段</label><select id="add-field"></select><label for="add-value">事实内容（保留否定、时间与不确定性）</label><textarea id="add-value" required maxlength="2000"></textarea><div id="add-semantics"></div><p class="fine">请同时核对文字与属性；未指明不代表否认。</p><div id="add-notice"></div><button id="add-save">保存补充</button><button id="add-cancel" type="button">取消补充</button></form></details></section>
+<aside><section class="evidence"><p class="eyebrow">02 / EVIDENCE</p><h2>原文与未归属片段</h2><div id="sources"></div><div id="coverage"></div></section><section class="checks"><p class="eyebrow">03 / CHECKS</p><h2>检查结果</h2><div id="qc"></div></section></aside></div>
+<section class="output"><div><p class="eyebrow">04 / OUTPUT</p><h2>核对输出</h2><p class="fine">预览仅短期有效。审核通过后，才可确认当前版本。</p></div><label for="device">绑定设备</label><select id="device"></select><button id="prepare">生成完整正文预览</button><pre id="preview"></pre><button id="confirm" class="primary" disabled>确认这份输出</button><p id="confirmation" role="status"></p></section>
+</div></section>
+</main><footer>UNICARE SCRIBE <span>事实 · 证据 · 明确审核</span></footer>
+</body></html>

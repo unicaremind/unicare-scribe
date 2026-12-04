@@ -1,0 +1,597 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.unicare.invalid/scribe/v1/output.schema.json",
+  "title": "Scribe F1 output",
+  "$ref": "#/$defs/PreparedOutput",
+  "$defs": {
+    "Finding": {
+      "type": "object",
+      "properties": {
+        "finding_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "rule_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "severity": {
+          "enum": [
+            "BLOCK",
+            "WARN",
+            "INFO"
+          ]
+        },
+        "fact_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "status": {
+          "enum": [
+            "open",
+            "resolved"
+          ]
+        },
+        "resolution_event_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "field_keys": {
+          "type": "array",
+          "maxItems": 256,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "chief_complaint",
+              "present_illness",
+              "past_history",
+              "allergy",
+              "physical_exam",
+              "auxiliary",
+              "diagnosis.name",
+              "plan.medications.name",
+              "plan.medications.dose",
+              "plan.medications.route",
+              "plan.medications.frequency",
+              "plan.medications.duration",
+              "plan.tests",
+              "plan.procedures",
+              "plan.advice",
+              "plan.follow_up",
+              "smoking_history",
+              "temperature",
+              "blood_pressure"
+            ]
+          }
+        }
+      },
+      "required": [
+        "finding_id",
+        "rule_id",
+        "severity",
+        "fact_ids",
+        "status"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "resolved"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "resolution_event_id"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "resolution_event_id"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "QCRun": {
+      "type": "object",
+      "properties": {
+        "qc_run_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "draft_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "body_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "release_bundle_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "required_rules": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "minItems": 1,
+          "maxItems": 256,
+          "uniqueItems": true
+        },
+        "executed_rules": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "minItems": 0,
+          "maxItems": 256,
+          "uniqueItems": true
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "running",
+            "completed",
+            "failed"
+          ]
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "template_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "qc_run_id",
+        "draft_id",
+        "revision",
+        "body_hash",
+        "release_bundle_id",
+        "required_rules",
+        "executed_rules",
+        "status",
+        "findings"
+      ],
+      "additionalProperties": false
+    },
+    "PreparedOutput": {
+      "type": "object",
+      "properties": {
+        "prepared_output_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "draft_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "body_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "output_kind": {
+          "const": "note_draft"
+        },
+        "field_keys": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "chief_complaint",
+              "present_illness",
+              "past_history",
+              "allergy",
+              "physical_exam",
+              "auxiliary",
+              "diagnosis.name",
+              "plan.medications.name",
+              "plan.medications.dose",
+              "plan.medications.route",
+              "plan.medications.frequency",
+              "plan.medications.duration",
+              "plan.tests",
+              "plan.procedures",
+              "plan.advice",
+              "plan.follow_up",
+              "smoking_history",
+              "temperature",
+              "blood_pressure"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 256,
+          "uniqueItems": true
+        },
+        "device_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "host_profile": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "host_profile_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "final_utf8": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "output_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "byte_length": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "required": [
+        "prepared_output_id",
+        "draft_id",
+        "revision",
+        "body_hash",
+        "output_kind",
+        "field_keys",
+        "device_id",
+        "host_profile",
+        "host_profile_version",
+        "final_utf8",
+        "output_hash",
+        "byte_length",
+        "expires_at"
+      ],
+      "additionalProperties": false
+    },
+    "Confirmation": {
+      "type": "object",
+      "properties": {
+        "confirmation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "draft_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "actor_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "qc_run_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "prepared_output_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "body_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "output_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "device_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "host_profile": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "host_profile_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "required": [
+        "confirmation_id",
+        "draft_id",
+        "revision",
+        "actor_id",
+        "qc_run_id",
+        "prepared_output_id",
+        "body_hash",
+        "output_hash",
+        "device_id",
+        "host_profile",
+        "host_profile_version",
+        "expires_at"
+      ],
+      "additionalProperties": false
+    },
+    "Prepare": {
+      "type": "object",
+      "properties": {
+        "injection_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "prepared_output_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "draft_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "device_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "output_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "byte_length": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "chunk_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "host_profile": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "host_profile_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "required": [
+        "injection_id",
+        "prepared_output_id",
+        "draft_id",
+        "revision",
+        "device_id",
+        "output_hash",
+        "byte_length",
+        "chunk_count",
+        "host_profile",
+        "host_profile_version",
+        "expires_at"
+      ],
+      "additionalProperties": false
+    },
+    "InjectionEvent": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "injection_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "boot_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "enum": [
+            "RECEIVED",
+            "OUTPUTTING",
+            "EMITTED",
+            "STOPPED",
+            "UNKNOWN"
+          ]
+        },
+        "emitted_codepoints": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "event_id",
+        "injection_id",
+        "boot_id",
+        "status",
+        "emitted_codepoints"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "UNKNOWN"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "emitted_codepoints": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "emitted_codepoints": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "QCSnapshotBinding": {
+      "type": "object",
+      "properties": {
+        "draft_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "body_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "template_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "draft_id",
+        "revision",
+        "body_hash",
+        "template_hash",
+        "expires_at"
+      ],
+      "additionalProperties": false
+    },
+    "AdvisoryResultBinding": {
+      "type": "object",
+      "properties": {
+        "draft_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "body_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "template_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "freshness": {
+          "enum": [
+            "current",
+            "stale"
+          ]
+        },
+        "current_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "advisory_only": {
+          "const": true
+        },
+        "working_copy_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "draft_id",
+        "revision",
+        "body_hash",
+        "template_hash",
+        "expires_at",
+        "freshness",
+        "current_revision",
+        "advisory_only"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

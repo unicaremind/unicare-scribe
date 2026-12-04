@@ -1,0 +1,30 @@
+{
+  "registry_version": "1",
+  "note": "prompt 是受版本管理的制品，不是代码里的字符串字面量。运行时把 prompt_id@version 与 sha256 一起写进 DocumentDraft.prompt_versions，事后才能回答『这份草稿是哪个 prompt 生成的』。hash 由 scripts/check_prompt_hash.py 维护。",
+  "prompts": [
+    {
+      "id": "extractor",
+      "version": "v1",
+      "file": "extractor.v1.md",
+      "sha256": "sha256:24ed5724ab387b306706d76bf544c81e8476127d00896fecb401717a66edc114"
+    },
+    {
+      "id": "composer",
+      "version": "v1",
+      "file": "composer.v1.md",
+      "sha256": "sha256:e6d191d25e08a5c8736e423f85b4397204a2f21293262a0940f8fdd2ce6d3154"
+    },
+    {
+      "id": "qc_fallback",
+      "version": "v1",
+      "file": "qc_fallback.v1.md",
+      "sha256": "sha256:e21ff7d90daebfc74f46e55faa1bd8e814bd7f38cfabc0bca230a5b7b8057f75"
+    },
+    {
+      "id": "extractor_strict",
+      "version": "v2",
+      "file": "extractor.v2.md",
+      "sha256": "sha256:9e1024f25d40594b5f3a927a559823d9fb84c41c22d96c6941c36c600c90862a"
+    }
+  ]
+}

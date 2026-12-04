@@ -1,0 +1,26 @@
+# 热词表的跨租户边界（ARCHITECTURE §7.5.1，v1.2）
+#
+# 热词表是各院真实口述错误的产物，跨院复用属于处理目的变更，
+# 按《个人信息保护法》需重新取得同意。不必整体卡死，切一刀即可 ——
+# 而这一刀必须是**机械判据**，否则每批热词都要人工审阅，跑不长久。
+
+cross_tenant_policy:
+  # 判据：词在公开药典/术语表里查得到 → 可跨租户；查不到 → 留在本租户。
+  rule: present_in_public_terminology
+
+  shareable:
+    reason: 公开知识，不是从数据里提炼出的个人信息
+    sources:                 # 查得到即可跨；具体表在 M2 落地时接入
+      - 国家药品监督管理局药品目录
+      - ICD-10 / ICD-9-CM-3 术语
+      - 医学主题词表（CMeSH）
+
+  tenant_local:
+    reason: 小样本 + 罕见词可能间接指向特定患者
+    examples:
+      - 罕见病名
+      - 罕见药名
+      - 院内自造缩写
+
+  # 默认姿态：查不到就留在本租户。不确定时不外扩。
+  default_when_unknown: tenant_local

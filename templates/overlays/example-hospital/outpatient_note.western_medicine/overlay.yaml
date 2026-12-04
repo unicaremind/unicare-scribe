@@ -1,0 +1,50 @@
+# 示例 overlay：某院按本院口径定制门诊病历模板。
+#
+# 这份文件就是"这家医院改了什么"的完整答案。
+# 它短得可以一眼读完，这正是不做 fork 的理由。
+
+id: example-hospital/outpatient_note.western_medicine@1
+base: outpatient_note.western_medicine@1.0.0
+
+ops:
+  # 1. 本院把"处置"叫"诊疗意见"（《规范》第八条原文用词）
+  - op: set_label
+    field: plan
+    value: 诊疗意见
+
+  # 2. 本院呼吸科要求既往史必填 —— overlay 只能收紧，这是允许的方向
+  - op: set_required
+    field: past_history
+    value: true
+
+  # 3. 本院要求记录吸烟史，纯口述字段，不需要任何临床推断
+  - op: add_field
+    field: smoking_history
+    spec:
+      label: 吸烟史
+      required: false
+      type: text
+      source_policy: [transcribed, doctor_edited]
+
+  # 4. 本院病历先写诊断后写查体
+  - op: reorder_sections
+    value:
+      - chief_complaint
+      - present_illness
+      - interval_history
+      - past_history
+      - auxiliary
+      - diagnosis
+      - physical_exam
+      - plan
+
+  # 5. 随访只能引用医生事实，不设置默认复诊建议
+  - op: set_phrase
+    section: plan
+    key: follow_up
+    value: "{follow_up}"
+
+# —— 以下操作会在解析期被拒绝（TemplateResolutionError），此处仅作说明 ——
+# - op: remove_field        field: diagnosis          → 锁定字段，《规范》第八条
+# - op: set_required        field: chief_complaint    value: false → 只能收紧不能放松
+# - op: add_field           field: drug_interaction   spec: {requires_clinical_inference: true} → 越 SaMD 红线

@@ -1,0 +1,17 @@
+{
+  "formats": {
+    "example-mz@1": {
+      "name": "示例医院 门诊 HIS",
+      "heading": "bracket",
+      "section_gap": 0,
+      "merge": true,
+      "numbering": true,
+      "join": "；",
+      "medication": "compact",
+      "labels": {"physical_exam": "体格检查", "plan": "处理", "medications": "处理"}
+    }
+  },
+  "workspaces": {
+    "00000000-0000-4000-8000-000000000000": "example-mz@1"
+  }
+}

@@ -1,0 +1,415 @@
+{
+  "name": "01-normal",
+  "synthetic": true,
+  "created_at": "2026-09-12T00:00:00Z",
+  "handoff": {
+    "request_id": "998b9d39-9478-5b8c-b61b-7634c475ef8b",
+    "draft_id": "ea65969b-8430-5d2d-86f8-b0b0455e91eb",
+    "recording_id": "15174357-1bae-5229-88c2-aa4c58f22ba4",
+    "source_id": "c31a8cf1-6efe-5dff-b8a8-bb419f238c82",
+    "base_revision": 1,
+    "transcript_revision": 1,
+    "audio_sha256": "6a951bba1f5626f03d0c6425c6bd4a6fc53b96fde4790fef57fd4d67d443a8c1",
+    "audio_bytes": 27,
+    "last_chunk_seq": 0,
+    "complete": true,
+    "segments": [
+      {
+        "segment_id": "s1",
+        "text": "咳嗽三天"
+      },
+      {
+        "segment_id": "s2",
+        "text": "咽红"
+      },
+      {
+        "segment_id": "s3",
+        "text": "考虑上呼吸道感染"
+      },
+      {
+        "segment_id": "s4",
+        "text": "多喝水"
+      }
+    ],
+    "transcript_digest": "debfd51a2fc82b408bec889a9797dc441c1f83b6881388d2b7be2a347f44d7c4"
+  },
+  "receipt": {
+    "request_id": "998b9d39-9478-5b8c-b61b-7634c475ef8b",
+    "recording_id": "15174357-1bae-5229-88c2-aa4c58f22ba4",
+    "source_id": "c31a8cf1-6efe-5dff-b8a8-bb419f238c82",
+    "transcript_revision": 1,
+    "transcript_digest": "debfd51a2fc82b408bec889a9797dc441c1f83b6881388d2b7be2a347f44d7c4",
+    "job_id": "9cbf867c-428d-59dc-9cc9-8f0495e9eae2",
+    "status": "persisted"
+  },
+  "create_request": {
+    "request_id": "5e029f6f-a5c4-5913-90a9-0e5d2df3e8c6",
+    "template_ref": "outpatient_note.western_medicine@1.0.0",
+    "visit_type": "first"
+  },
+  "bundles": [
+    {
+      "snapshot": {
+        "draft_id": "ea65969b-8430-5d2d-86f8-b0b0455e91eb",
+        "revision": 2,
+        "release_bundle_id": "fixture-only@1",
+        "output_kind": "note_draft",
+        "visit_type": "first",
+        "expires_at": "2026-09-13T00:00:00Z",
+        "sources": [
+          {
+            "source_id": "c31a8cf1-6efe-5dff-b8a8-bb419f238c82",
+            "source_revision": 1,
+            "kind": "audio",
+            "recording_id": "15174357-1bae-5229-88c2-aa4c58f22ba4",
+            "segments": [
+              {
+                "segment_id": "s1",
+                "text": "咳嗽三天"
+              },
+              {
+                "segment_id": "s2",
+                "text": "咽红"
+              },
+              {
+                "segment_id": "s3",
+                "text": "考虑上呼吸道感染"
+              },
+              {
+                "segment_id": "s4",
+                "text": "多喝水"
+              }
+            ],
+            "expires_at": "2026-09-13T00:00:00Z"
+          }
+        ],
+        "facts": [
+          {
+            "fact_id": "55cc23dc-b6c6-527c-bb63-08220c2afd19",
+            "field_key": "chief_complaint",
+            "item_id": null,
+            "value": {
+              "kind": "text",
+              "text": "咳嗽三天"
+            },
+            "polarity": "affirmed",
+            "certainty": "stated",
+            "temporal_context": "current",
+            "source": "transcribed",
+            "evidence": [
+              {
+                "draft_id": "ea65969b-8430-5d2d-86f8-b0b0455e91eb",
+                "source_id": "c31a8cf1-6efe-5dff-b8a8-bb419f238c82",
+                "source_revision": 1,
+                "segment_id": "s1",
+                "start": 0,
+                "end": 4
+              }
+            ],
+            "review_status": "reviewed"
+          },
+          {
+            "fact_id": "4cebed7b-94d5-596a-88b4-9d863d1449b2",
+            "field_key": "present_illness",
+            "item_id": null,
+            "value": {
+              "kind": "text",
+              "text": "咳嗽三天"
+            },
+            "polarity": "affirmed",
+            "certainty": "stated",
+            "temporal_context": "current",
+            "source": "transcribed",
+            "evidence": [
+              {
+                "draft_id": "ea65969b-8430-5d2d-86f8-b0b0455e91eb",
+                "source_id": "c31a8cf1-6efe-5dff-b8a8-bb419f238c82",
+                "source_revision": 1,
+                "segment_id": "s1",
+                "start": 0,
+                "end": 4
+              }
+            ],
+            "review_status": "reviewed"
+          },
+          {
+            "fact_id": "2ea2695e-a272-574f-8051-23f3530536b5",
+            "field_key": "physical_exam",
+            "item_id": null,
+            "value": {
+              "kind": "text",
+              "text": "咽红"
+            },
+            "polarity": "affirmed",
+            "certainty": "stated",
+            "temporal_context": "current",
+            "source": "transcribed",
+            "evidence": [
+              {
+                "draft_id": "ea65969b-8430-5d2d-86f8-b0b0455e91eb",
+                "source_id": "c31a8cf1-6efe-5dff-b8a8-bb419f238c82",
+                "source_revision": 1,
+                "segment_id": "s2",
+                "start": 0,
+                "end": 2
+              }
+            ],
+            "review_status": "reviewed"
+          },
+          {
+            "fact_id": "8d775d7c-42e5-57f2-a115-f3dd1c7caba4",
+            "field_key": "diagnosis.name",
+            "item_id": "f0fac597-15d8-54b0-873a-4ae8ef23df7d",
+            "value": {
+              "kind": "text",
+              "text": "考虑上呼吸道感染"
+            },
+            "polarity": "affirmed",
+            "certainty": "suspected",
+            "temporal_context": "current",
+            "source": "transcribed",
+            "evidence": [
+              {
+                "draft_id": "ea65969b-8430-5d2d-86f8-b0b0455e91eb",
+                "source_id": "c31a8cf1-6efe-5dff-b8a8-bb419f238c82",
+                "source_revision": 1,
+                "segment_id": "s3",
+                "start": 0,
+                "end": 8
+              }
+            ],
+            "review_status": "reviewed"
+          },
+          {
+            "fact_id": "984a8b4d-fc07-5e91-9873-473461d8312f",
+            "field_key": "plan.advice",
+            "item_id": null,
+            "value": {
+              "kind": "text",
+              "text": "多喝水"
+            },
+            "polarity": "affirmed",
+            "certainty": "stated",
+            "temporal_context": "current",
+            "source": "transcribed",
+            "evidence": [
+              {
+                "draft_id": "ea65969b-8430-5d2d-86f8-b0b0455e91eb",
+                "source_id": "c31a8cf1-6efe-5dff-b8a8-bb419f238c82",
+                "source_revision": 1,
+                "segment_id": "s4",
+                "start": 0,
+                "end": 3
+              }
+            ],
+            "review_status": "reviewed"
+          }
+        ],
+        "source_coverage": [
+          {
+            "evidence": {
+              "draft_id": "ea65969b-8430-5d2d-86f8-b0b0455e91eb",
+              "source_id": "c31a8cf1-6efe-5dff-b8a8-bb419f238c82",
+              "source_revision": 1,
+              "segment_id": "s1",
+              "start": 0,
+              "end": 4
+            },
+            "status": "extracted",
+            "fact_ids": [
+              "55cc23dc-b6c6-527c-bb63-08220c2afd19",
+              "4cebed7b-94d5-596a-88b4-9d863d1449b2"
+            ]
+          },
+          {
+            "evidence": {
+              "draft_id": "ea65969b-8430-5d2d-86f8-b0b0455e91eb",
+              "source_id": "c31a8cf1-6efe-5dff-b8a8-bb419f238c82",
+              "source_revision": 1,
+              "segment_id": "s2",
+              "start": 0,
+              "end": 2
+            },
+            "status": "extracted",
+            "fact_ids": [
+              "2ea2695e-a272-574f-8051-23f3530536b5"
+            ]
+          },
+          {
+            "evidence": {
+              "draft_id": "ea65969b-8430-5d2d-86f8-b0b0455e91eb",
+              "source_id": "c31a8cf1-6efe-5dff-b8a8-bb419f238c82",
+              "source_revision": 1,
+              "segment_id": "s3",
+              "start": 0,
+              "end": 8
+            },
+            "status": "extracted",
+            "fact_ids": [
+              "8d775d7c-42e5-57f2-a115-f3dd1c7caba4"
+            ]
+          },
+          {
+            "evidence": {
+              "draft_id": "ea65969b-8430-5d2d-86f8-b0b0455e91eb",
+              "source_id": "c31a8cf1-6efe-5dff-b8a8-bb419f238c82",
+              "source_revision": 1,
+              "segment_id": "s4",
+              "start": 0,
+              "end": 3
+            },
+            "status": "extracted",
+            "fact_ids": [
+              "984a8b4d-fc07-5e91-9873-473461d8312f"
+            ]
+          }
+        ],
+        "body": "咳嗽三天\n咳嗽三天\n咽红\n考虑上呼吸道感染\n多喝水",
+        "body_hash": "7b2a690c9333be793fa9687e69c3bde084260d6a4f61e25b8ab675e941099ac3",
+        "field_states": [
+          {
+            "field_key": "chief_complaint",
+            "item_id": null,
+            "state": "present",
+            "fact_ids": [
+              "55cc23dc-b6c6-527c-bb63-08220c2afd19"
+            ]
+          },
+          {
+            "field_key": "present_illness",
+            "item_id": null,
+            "state": "present",
+            "fact_ids": [
+              "4cebed7b-94d5-596a-88b4-9d863d1449b2"
+            ]
+          },
+          {
+            "field_key": "physical_exam",
+            "item_id": null,
+            "state": "present",
+            "fact_ids": [
+              "2ea2695e-a272-574f-8051-23f3530536b5"
+            ]
+          },
+          {
+            "field_key": "diagnosis.name",
+            "item_id": "f0fac597-15d8-54b0-873a-4ae8ef23df7d",
+            "state": "present",
+            "fact_ids": [
+              "8d775d7c-42e5-57f2-a115-f3dd1c7caba4"
+            ]
+          },
+          {
+            "field_key": "plan.advice",
+            "item_id": null,
+            "state": "present",
+            "fact_ids": [
+              "984a8b4d-fc07-5e91-9873-473461d8312f"
+            ]
+          },
+          {
+            "field_key": "allergy",
+            "item_id": null,
+            "state": "not_mentioned",
+            "fact_ids": []
+          }
+        ]
+      },
+      "qc": {
+        "qc_run_id": "2e512cd4-b919-55bf-a0cf-e9c4510ef7a6",
+        "draft_id": "ea65969b-8430-5d2d-86f8-b0b0455e91eb",
+        "revision": 2,
+        "body_hash": "7b2a690c9333be793fa9687e69c3bde084260d6a4f61e25b8ab675e941099ac3",
+        "release_bundle_id": "fixture-only@1",
+        "required_rules": [
+          "fixture.source",
+          "fixture.coverage"
+        ],
+        "executed_rules": [
+          "fixture.source",
+          "fixture.coverage"
+        ],
+        "status": "completed",
+        "findings": []
+      },
+      "prepared_output": {
+        "prepared_output_id": "0a26afe7-429d-5a45-bbaf-ee257475ed99",
+        "draft_id": "ea65969b-8430-5d2d-86f8-b0b0455e91eb",
+        "revision": 2,
+        "body_hash": "7b2a690c9333be793fa9687e69c3bde084260d6a4f61e25b8ab675e941099ac3",
+        "output_kind": "note_draft",
+        "field_keys": [
+          "chief_complaint",
+          "diagnosis.name",
+          "plan.advice"
+        ],
+        "device_id": "4f0ab923-3815-5e7a-97d5-50ace05c01f6",
+        "host_profile": "fixture-single-field",
+        "host_profile_version": "1",
+        "final_utf8": "咳嗽三天；考虑上呼吸道感染；多喝水",
+        "output_hash": "66d3903bf7f4545d7453f333a6edcdb133a2f4602bc04388cebc57b7da7ced1f",
+        "byte_length": 51,
+        "expires_at": "2026-09-12T00:05:00Z"
+      },
+      "confirm_request": {
+        "request_id": "19432510-5276-552b-a586-cbbb506b8b71",
+        "revision": 2,
+        "body_hash": "7b2a690c9333be793fa9687e69c3bde084260d6a4f61e25b8ab675e941099ac3",
+        "prepared_output_id": "0a26afe7-429d-5a45-bbaf-ee257475ed99",
+        "qc_run_id": "2e512cd4-b919-55bf-a0cf-e9c4510ef7a6",
+        "resolutions": []
+      },
+      "confirmation": {
+        "confirmation_id": "cb0b8457-1089-5278-a5a8-ae54244aa639",
+        "draft_id": "ea65969b-8430-5d2d-86f8-b0b0455e91eb",
+        "revision": 2,
+        "actor_id": "71a8002e-3396-51db-a5fb-6290ded0a98b",
+        "qc_run_id": "2e512cd4-b919-55bf-a0cf-e9c4510ef7a6",
+        "prepared_output_id": "0a26afe7-429d-5a45-bbaf-ee257475ed99",
+        "body_hash": "7b2a690c9333be793fa9687e69c3bde084260d6a4f61e25b8ab675e941099ac3",
+        "output_hash": "66d3903bf7f4545d7453f333a6edcdb133a2f4602bc04388cebc57b7da7ced1f",
+        "device_id": "4f0ab923-3815-5e7a-97d5-50ace05c01f6",
+        "host_profile": "fixture-single-field",
+        "host_profile_version": "1",
+        "expires_at": "2026-09-12T00:05:00Z"
+      },
+      "prepare": {
+        "prepared_output_id": "0a26afe7-429d-5a45-bbaf-ee257475ed99",
+        "draft_id": "ea65969b-8430-5d2d-86f8-b0b0455e91eb",
+        "revision": 2,
+        "device_id": "4f0ab923-3815-5e7a-97d5-50ace05c01f6",
+        "output_hash": "66d3903bf7f4545d7453f333a6edcdb133a2f4602bc04388cebc57b7da7ced1f",
+        "byte_length": 51,
+        "host_profile": "fixture-single-field",
+        "host_profile_version": "1",
+        "expires_at": "2026-09-12T00:05:00Z",
+        "injection_id": "64d77114-b7ac-548a-b9ed-3dbf5a0a98d9",
+        "chunk_count": 1
+      }
+    }
+  ],
+  "events": [
+    {
+      "event_id": "391e7b44-808a-5d00-8f65-4e36dd56f75b",
+      "injection_id": "64d77114-b7ac-548a-b9ed-3dbf5a0a98d9",
+      "boot_id": "36ed8372-06d7-575b-a7db-504fc983eb2d",
+      "status": "RECEIVED",
+      "emitted_codepoints": 0
+    },
+    {
+      "event_id": "3ee474c8-2ea9-5d51-b04a-558d260748b7",
+      "injection_id": "64d77114-b7ac-548a-b9ed-3dbf5a0a98d9",
+      "boot_id": "36ed8372-06d7-575b-a7db-504fc983eb2d",
+      "status": "OUTPUTTING",
+      "emitted_codepoints": 0
+    },
+    {
+      "event_id": "caf6beaf-37db-540c-9542-45e490d9eeb0",
+      "injection_id": "64d77114-b7ac-548a-b9ed-3dbf5a0a98d9",
+      "boot_id": "36ed8372-06d7-575b-a7db-504fc983eb2d",
+      "status": "EMITTED",
+      "emitted_codepoints": 17
+    }
+  ],
+  "expected_action": "doctor_checks_his"
+}

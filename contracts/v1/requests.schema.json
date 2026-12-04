@@ -1,0 +1,1160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.unicare.invalid/scribe/v1/requests.schema.json",
+  "title": "Scribe F1 requests",
+  "$ref": "#/$defs/CreateDraft",
+  "$defs": {
+    "Value": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "text"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          },
+          "required": [
+            "kind",
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "quantity"
+            },
+            "decimal": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]*[1-9])?$"
+            },
+            "unit": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32
+            }
+          },
+          "required": [
+            "kind",
+            "decimal",
+            "unit"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "FieldEdit": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "enum": [
+            "replace",
+            "remove"
+          ]
+        },
+        "fact_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "item_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "replacement": {
+          "type": "object",
+          "properties": {
+            "field_key": {
+              "enum": [
+                "chief_complaint",
+                "present_illness",
+                "past_history",
+                "allergy",
+                "physical_exam",
+                "auxiliary",
+                "diagnosis.name",
+                "plan.medications.name",
+                "plan.medications.dose",
+                "plan.medications.route",
+                "plan.medications.frequency",
+                "plan.medications.duration",
+                "plan.tests",
+                "plan.procedures",
+                "plan.advice",
+                "plan.follow_up",
+                "smoking_history",
+                "temperature",
+                "blood_pressure"
+              ]
+            },
+            "item_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "value": {
+              "$ref": "#/$defs/Value"
+            },
+            "polarity": {
+              "enum": [
+                "affirmed",
+                "denied",
+                "unspecified"
+              ]
+            },
+            "certainty": {
+              "enum": [
+                "stated",
+                "suspected",
+                "rule_out",
+                "unspecified"
+              ]
+            },
+            "temporal_context": {
+              "enum": [
+                "current",
+                "historical",
+                "planned",
+                "unspecified"
+              ]
+            }
+          },
+          "required": [
+            "field_key",
+            "item_id",
+            "value",
+            "polarity",
+            "certainty",
+            "temporal_context"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "op",
+        "fact_id",
+        "item_id"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "replace"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "replacement"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "replacement"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "Resolution": {
+      "type": "object",
+      "properties": {
+        "finding_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "action": {
+          "enum": [
+            "acknowledge",
+            "corrected"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "finding_id",
+        "action",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "CreateDraft": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "template_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "visit_type": {
+          "enum": [
+            "first",
+            "follow_up"
+          ]
+        }
+      },
+      "required": [
+        "request_id",
+        "template_ref",
+        "visit_type"
+      ],
+      "additionalProperties": false
+    },
+    "StartRecording": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "base_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "intent_mode": {
+          "enum": [
+            "dictation",
+            "edit"
+          ]
+        },
+        "codec": {
+          "enum": [
+            "pcm_s16le",
+            "wav",
+            "mp3",
+            "aac",
+            "opus",
+            "amr"
+          ]
+        },
+        "sample_rate_hz": {
+          "type": "integer",
+          "minimum": 8000,
+          "maximum": 48000
+        },
+        "channels": {
+          "const": 1
+        }
+      },
+      "required": [
+        "request_id",
+        "base_revision",
+        "intent_mode",
+        "codec",
+        "sample_rate_hz",
+        "channels"
+      ],
+      "additionalProperties": false
+    },
+    "AddSource": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "base_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        }
+      },
+      "required": [
+        "request_id",
+        "base_revision",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "EditFields": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "base_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "edits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FieldEdit"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "expected_confirmation_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "request_id",
+        "base_revision",
+        "edits"
+      ],
+      "additionalProperties": false
+    },
+    "PrepareOutput": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "device_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "field_keys": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "chief_complaint",
+              "present_illness",
+              "past_history",
+              "allergy",
+              "physical_exam",
+              "auxiliary",
+              "diagnosis.name",
+              "plan.medications.name",
+              "plan.medications.dose",
+              "plan.medications.route",
+              "plan.medications.frequency",
+              "plan.medications.duration",
+              "plan.tests",
+              "plan.procedures",
+              "plan.advice",
+              "plan.follow_up",
+              "smoking_history",
+              "temperature",
+              "blood_pressure"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 256,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "request_id",
+        "revision",
+        "device_id",
+        "field_keys"
+      ],
+      "additionalProperties": false
+    },
+    "Confirm": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "body_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "prepared_output_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "qc_run_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "resolutions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Resolution"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "expected_confirmation_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "request_id",
+        "revision",
+        "body_hash",
+        "prepared_output_id",
+        "qc_run_id",
+        "resolutions"
+      ],
+      "additionalProperties": false
+    },
+    "CreateInjection": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "confirmation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "device_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "request_id",
+        "confirmation_id",
+        "device_id"
+      ],
+      "additionalProperties": false
+    },
+    "EvidenceRef": {
+      "type": "object",
+      "properties": {
+        "draft_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "source_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "source_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "segment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        }
+      },
+      "required": [
+        "draft_id",
+        "source_id",
+        "source_revision",
+        "segment_id",
+        "start",
+        "end"
+      ],
+      "additionalProperties": false
+    },
+    "ReviewFacts": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "base_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "fact_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "minItems": 1,
+          "maxItems": 256,
+          "uniqueItems": true
+        },
+        "expected_confirmation_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "request_id",
+        "base_revision",
+        "fact_ids"
+      ],
+      "additionalProperties": false
+    },
+    "ExcludeSource": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "base_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "evidence": {
+          "$ref": "#/$defs/EvidenceRef"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "expected_confirmation_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "request_id",
+        "base_revision",
+        "evidence",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "AddFacts": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "base_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "expected_confirmation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "facts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "properties": {
+              "field_key": {
+                "enum": [
+                  "chief_complaint",
+                  "present_illness",
+                  "past_history",
+                  "allergy",
+                  "physical_exam",
+                  "auxiliary",
+                  "diagnosis.name",
+                  "plan.medications.name",
+                  "plan.medications.dose",
+                  "plan.medications.route",
+                  "plan.medications.frequency",
+                  "plan.medications.duration",
+                  "plan.tests",
+                  "plan.procedures",
+                  "plan.advice",
+                  "plan.follow_up",
+                  "smoking_history",
+                  "temperature",
+                  "blood_pressure"
+                ]
+              },
+              "item_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "value": {
+                "$ref": "#/$defs/Value"
+              },
+              "polarity": {
+                "enum": [
+                  "affirmed",
+                  "denied",
+                  "unspecified"
+                ]
+              },
+              "certainty": {
+                "enum": [
+                  "stated",
+                  "suspected",
+                  "rule_out",
+                  "unspecified"
+                ]
+              },
+              "temporal_context": {
+                "enum": [
+                  "current",
+                  "historical",
+                  "planned",
+                  "unspecified"
+                ]
+              }
+            },
+            "required": [
+              "field_key",
+              "item_id",
+              "value",
+              "polarity",
+              "certainty",
+              "temporal_context"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "request_id",
+        "base_revision",
+        "facts"
+      ],
+      "additionalProperties": false
+    },
+    "RecoverInitial": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "base_revision": {
+          "const": 1
+        }
+      },
+      "required": [
+        "request_id",
+        "base_revision"
+      ],
+      "additionalProperties": false
+    },
+    "AssignSource": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "base_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "expected_confirmation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "evidence": {
+          "$ref": "#/$defs/EvidenceRef"
+        },
+        "field_key": {
+          "enum": [
+            "chief_complaint",
+            "present_illness",
+            "past_history",
+            "allergy",
+            "physical_exam",
+            "auxiliary",
+            "diagnosis.name",
+            "plan.medications.name",
+            "plan.tests",
+            "plan.procedures",
+            "plan.advice",
+            "plan.follow_up",
+            "smoking_history",
+            "blood_pressure"
+          ]
+        },
+        "polarity": {
+          "enum": [
+            "affirmed",
+            "denied",
+            "unspecified"
+          ]
+        },
+        "certainty": {
+          "enum": [
+            "stated",
+            "suspected",
+            "rule_out",
+            "unspecified"
+          ]
+        },
+        "temporal_context": {
+          "enum": [
+            "current",
+            "historical",
+            "planned",
+            "unspecified"
+          ]
+        }
+      },
+      "required": [
+        "request_id",
+        "base_revision",
+        "evidence",
+        "field_key",
+        "polarity",
+        "certainty",
+        "temporal_context"
+      ],
+      "additionalProperties": false
+    },
+    "EditMedicationGroup": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "base_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "expected_confirmation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "item_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "properties": {
+              "field_key": {
+                "enum": [
+                  "plan.medications.name",
+                  "plan.medications.dose",
+                  "plan.medications.route",
+                  "plan.medications.frequency",
+                  "plan.medications.duration"
+                ]
+              },
+              "value": {
+                "$ref": "#/$defs/Value"
+              },
+              "polarity": {
+                "enum": [
+                  "affirmed",
+                  "denied",
+                  "unspecified"
+                ]
+              },
+              "certainty": {
+                "enum": [
+                  "stated",
+                  "suspected",
+                  "rule_out",
+                  "unspecified"
+                ]
+              },
+              "temporal_context": {
+                "enum": [
+                  "current",
+                  "historical",
+                  "planned",
+                  "unspecified"
+                ]
+              }
+            },
+            "required": [
+              "field_key",
+              "value",
+              "polarity",
+              "certainty",
+              "temporal_context"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "request_id",
+        "base_revision",
+        "item_id",
+        "fields"
+      ],
+      "additionalProperties": false
+    },
+    "DeleteMedicationGroup": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "base_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "expected_confirmation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "item_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "request_id",
+        "base_revision",
+        "item_id"
+      ],
+      "additionalProperties": false
+    },
+    "CreateMedicationGroup": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "base_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "expected_confirmation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "properties": {
+              "field_key": {
+                "enum": [
+                  "plan.medications.name",
+                  "plan.medications.dose",
+                  "plan.medications.route",
+                  "plan.medications.frequency",
+                  "plan.medications.duration"
+                ]
+              },
+              "value": {
+                "$ref": "#/$defs/Value"
+              },
+              "polarity": {
+                "enum": [
+                  "affirmed",
+                  "denied",
+                  "unspecified"
+                ]
+              },
+              "certainty": {
+                "enum": [
+                  "stated",
+                  "suspected",
+                  "rule_out",
+                  "unspecified"
+                ]
+              },
+              "temporal_context": {
+                "enum": [
+                  "current",
+                  "historical",
+                  "planned",
+                  "unspecified"
+                ]
+              }
+            },
+            "required": [
+              "field_key",
+              "value",
+              "polarity",
+              "certainty",
+              "temporal_context"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "request_id",
+        "base_revision",
+        "fields"
+      ],
+      "additionalProperties": false
+    },
+    "UndoMedicationDelete": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "base_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "expected_confirmation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "delete_request_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "request_id",
+        "base_revision",
+        "delete_request_id"
+      ],
+      "additionalProperties": false
+    },
+    "ResolveASR": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "base_revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "expected_confirmation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "recording_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "expected_state": {
+          "enum": [
+            "queued",
+            "running",
+            "result_ready",
+            "unknown",
+            "failed",
+            "expired"
+          ]
+        },
+        "expected_attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "action": {
+          "enum": [
+            "retry",
+            "cancel"
+          ]
+        },
+        "acknowledged": {
+          "const": true
+        },
+        "without_memory": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "request_id",
+        "base_revision",
+        "recording_id",
+        "expected_state",
+        "expected_attempts",
+        "action",
+        "acknowledged"
+      ],
+      "additionalProperties": false
+    },
+    "ReviseSource": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "base_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "expected_confirmation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "evidence": {
+          "$ref": "#/$defs/EvidenceRef"
+        },
+        "polarity": {
+          "enum": [
+            "affirmed",
+            "denied",
+            "unspecified"
+          ]
+        },
+        "certainty": {
+          "enum": [
+            "stated",
+            "suspected",
+            "rule_out",
+            "unspecified"
+          ]
+        },
+        "temporal_context": {
+          "enum": [
+            "current",
+            "historical",
+            "planned",
+            "unspecified"
+          ]
+        },
+        "fact_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "text"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          },
+          "required": [
+            "kind",
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "evidences": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "request_id",
+        "base_revision",
+        "polarity",
+        "certainty",
+        "temporal_context",
+        "fact_id",
+        "value"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "evidence"
+          ]
+        },
+        {
+          "required": [
+            "evidences"
+          ]
+        }
+      ]
+    },
+    "UndoSourceRevision": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "base_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "expected_confirmation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "revise_request_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "request_id",
+        "base_revision",
+        "revise_request_id"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

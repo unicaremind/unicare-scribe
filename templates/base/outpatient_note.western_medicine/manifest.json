@@ -1,0 +1,21 @@
+{
+  "id": "outpatient_note.western_medicine",
+  "version": "1.0.0",
+  "doc_type": "outpatient_note",
+  "school": "western_medicine",
+  "legal_basis": [
+    "《病历书写基本规范》第十三条 —— 门诊病历记录分为初诊病历记录和复诊病历记录；初诊病历记录应当包括就诊时间、科别、主诉、现病史、既往史，阳性体征、必要的阴性体征和辅助检查结果，诊断及治疗意见和医师签名等（此前误引第八条，第八条为签名与审阅的泛化条款）",
+    "北京协和医院病案填写指导手册（门诊部分）"
+  ],
+  "locked_fields": [
+    "chief_complaint",
+    "present_illness",
+    "physical_exam",
+    "diagnosis",
+    "plan"
+  ],
+  "locked_reason": "以上五项由《病历书写基本规范》第十三条直接规定，overlay 不得删除、不得由必填改选填。医院口径差异请用 set_label 表达。",
+  "notes": [
+    "ICD 编码不在本模板内。《住院病案首页数据填写质量规范（暂行）》第二十四、二十五条把编码职责给编码员；门诊同理，医生给诊断名称，编码不由本产品生成。"
+  ]
+}
