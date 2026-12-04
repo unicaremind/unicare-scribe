@@ -67,6 +67,17 @@ class TestAssert(unittest.TestCase):
         with self.assertRaises(FabricationDetected):
             assert_no_fabrication("处置：阿莫西林胶囊 0.5g，吃 30 天。", d)
 
+    def test_duplicate_drug_names_and_day_unit_alias(self):
+        d = draft("阿莫西林 0.25g 3日；阿莫西林 0.5g 7天")
+        d.draft_state["medications"] = f([
+            {"item_id": "m1", "name_as_spoken": "阿莫西林", "dose": "0.25g", "duration": "3日"},
+            {"item_id": "m2", "name_as_spoken": "阿莫西林", "dose": "0.5g", "duration": "7天"},
+        ], evidence=["s01"])
+        body = "处置：阿莫西林 0.25g 连服 3 天；阿莫西林 0.5g 连服 7 天。"
+        self.assertEqual(scan_body(body, d), [])
+        swapped = "处置：阿莫西林 0.5g 连服 3 天；阿莫西林 0.25g 连服 7 天。"
+        self.assertTrue(any(v.kind == "relation" for v in scan_body(swapped, d)))
+
 
 if __name__ == "__main__":
     unittest.main()

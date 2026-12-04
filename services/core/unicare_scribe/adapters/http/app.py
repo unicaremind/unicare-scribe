@@ -23,7 +23,7 @@ MAX_FIELD_DICTATION_MS=20000
 MAX_FIELD_DICTATION_BYTES=48000*2*20+1024
 
 
-def create_app(repository,auth,*,templates,allowed_origin,worker=None,upload_wav=False,asr_worker=None,connotation_qc=None,doctor_memory=None,clipboard_output=False,medication_check=None,output_formats=None):
+def create_app(repository,auth,*,templates,allowed_origin,worker=None,upload_wav=False,asr_worker=None,connotation_qc=None,doctor_memory=None,clipboard_output=False,medication_check=None,output_formats=None,db_slots=16,upload_slots_limit=8):
     """templates maps public refs to immutable RenderPolicy values.
 
     Optional worker runs serially in Core's background thread, not another service.
@@ -37,13 +37,14 @@ def create_app(repository,auth,*,templates,allowed_origin,worker=None,upload_wav
     Optional doctor_memory (adapters.memory.DoctorMemory) learns hotwords/corrections from the doctor's own reviews and
     edits after they commit; learning is best effort and can never fail or alter the clinical write.
     """
+    if db_slots<1 or upload_slots_limit<1:raise ValueError('invalid_concurrency_limits')
     policies={p.template_hash:p for p in templates.values()}
     refs={p.template_hash:ref for ref,p in templates.items()}
     formats,format_by_workspace=output_formats or ({},{})
     service=DraftService(PostgresWorkflow(repository,policies,formats))
     stopping=asyncio.Event()
-    database_slots=asyncio.Semaphore(4)
-    upload_slots=asyncio.Semaphore(2)
+    database_slots=asyncio.Semaphore(db_slots)
+    upload_slots=asyncio.Semaphore(upload_slots_limit)
     credential=ContextVar("http_credential",default=None)
 
     if asr_worker is not None and not upload_wav:raise ValueError('asr_requires_upload_wav')

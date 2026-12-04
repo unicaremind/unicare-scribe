@@ -122,3 +122,10 @@ class TestExtraction(TestCase):
         with patch('httpx.Client',side_effect=client):
             result=extractor.extract(draft_id=self.s['draft_id'],base_revision=1,source=self.s['sources'][0])
         self.assertEqual(result,self.batch)
+
+    def test_single_json_fence_accepted_but_extra_prose_rejected(self):
+        self.response['choices'][0]['message']['content']='```json\n'+json.dumps(self.batch)+'\n```'
+        self.assertEqual(self.extract(),self.batch)
+        self.response['choices'][0]['message']['content']='Here is the result:\n```json\n'+json.dumps(self.batch)+'\n```'
+        with self.assertRaisesRegex(ExtractionError,'^invalid_model_response$'):
+            self.extract()

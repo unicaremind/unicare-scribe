@@ -107,6 +107,34 @@ class TestJwtAuth(TestCase):
             auth.authenticate(self.token(), 'doctor')
         self.assertEqual(caught.exception.status, 401)
 
+    def test_jwks_transient_failure_recovers_after_short_backoff_and_logs_safe_reason(self):
+        clock_now = 0
+        attempts = 0
+        jwk = self.public(self.key, 'k1')
+        def flaky():
+            nonlocal attempts
+            attempts += 1
+            if attempts == 1:
+                raise OSError('transient network error')
+            return {'keys': [jwk]}
+        cache = JwksCache(flaky, min_refresh_seconds=60, failure_backoff_seconds=5, clock=lambda: clock_now)
+        auth = JwtAuth(self.config, keys=cache, clock=lambda: datetime.fromtimestamp(NOW, timezone.utc))
+        raw_token = self.token()
+        with self.assertLogs('unicare_scribe.adapters.http.jwt_auth', level='WARNING') as cm:
+            with self.assertRaises(ApplicationError):
+                auth.authenticate(raw_token, 'doctor')
+        joined = '\n'.join(cm.output)
+        self.assertIn('jwks_fetch_failed', joined)
+        self.assertIn('kid_not_found', joined)
+        self.assertNotIn(raw_token[7:], joined)  # never log token material
+        clock_now = 3  # still inside 5s failure backoff
+        with self.assertRaises(ApplicationError):
+            auth.authenticate(raw_token, 'doctor')
+        self.assertEqual(attempts, 1)
+        clock_now = 6  # past 5s failure backoff (well before 60s min_refresh_seconds)
+        self.assertEqual(auth.authenticate(raw_token, 'doctor').context.doctor_id, DOC)
+        self.assertEqual(attempts, 2)
+
     def test_composite_routes_by_token_shape_without_fallthrough(self):
         class Opaque:
             gateway_services = frozenset({'asr'})

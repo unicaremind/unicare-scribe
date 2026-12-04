@@ -119,12 +119,23 @@ def check_medication_relations(body: str, draft: DocumentDraft) -> list[Violatio
     body_n = normalize(body)
 
     located: list[tuple[int, dict[str, Any], set[tuple[str, str]]]] = []
+    next_start: dict[str, int] = {}
     for i, it in enumerate(meds):
-        names = [str(it.get(k) or "") for k in ("name_normalized", "name_as_spoken")]
-        pos = next((body_n.find(normalize(n)) for n in names
-                    if n and normalize(n) in body_n), -1)
+        names = [normalize(str(it.get(k) or "")) for k in ("name_normalized", "name_as_spoken")]
+        pos = -1
+        matched_name = ""
+        for n in names:
+            if not n:
+                continue
+            start = next_start.get(n, 0)
+            found = body_n.find(n, start)
+            if found >= 0:
+                pos = found
+                matched_name = n
+                break
         if pos < 0:
             continue
+        next_start[matched_name] = pos + len(matched_name)
         pairs = expected_pairs(it)
         located.append((pos, it, pairs))
 
@@ -234,9 +245,9 @@ def scan_body(
         out.append(Violation("drug", cand, _context(body_n, cand)))
 
     # 数值-单位一致：同一数值在事实里带的单位与正文不同（如 3天→3周）即违规。
-    units = r"(?:毫克|微克|毫升|分钟|小时|mg|ml|ug|μg|天|周|月|年|克|g|片|粒|次|度)"
+    units = r"(?:毫克|微克|毫升|分钟|小时|单位|mg|ml|ug|μg|iu|天|日|周|月|年|克|升|g|l|片|粒|次|度)"
     quantity = re.compile(r"(\d+(?:\.\d+)?)\s*(" + units + r")")
-    aliases = {"mg": "毫克", "g": "克", "ml": "毫升", "ug": "微克", "μg": "微克"}
+    aliases = {"mg": "毫克", "g": "克", "ml": "毫升", "l": "升", "ug": "微克", "μg": "微克", "iu": "单位", "日": "天"}
     known = {(n, aliases.get(u, u)) for n, u in quantity.findall(facts)}
     extra_numbers = {str(v) for v in list(template_numbers) + list(allow_extra)}
     for n, unit in quantity.findall(body_n):

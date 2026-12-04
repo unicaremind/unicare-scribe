@@ -1,6 +1,7 @@
 """OpenAI-compatible chat transport with bounded input/output and safe failures."""
 from hashlib import sha256
 import json
+import re
 import time
 from urllib.parse import urlsplit
 from ...contracts import parse
@@ -72,6 +73,8 @@ class CompatibleExtractor:
             if message.get('refusal') or message.get('tool_calls'):raise ExtractionError('model_output_rejected')
             content=message['content']
             if not isinstance(content,str) or len(content.encode())>1048576:raise ExtractionError('invalid_model_response')
+            fenced=re.fullmatch(r'\s*```(?:json)?\s*\n(.*?)\n```\s*',content,re.DOTALL)
+            if fenced:content=fenced.group(1)
             batch=parse('facts','CandidateBatch',json.loads(content))
             if batch['base_revision']!=base_revision:raise ExtractionError('model_revision_mismatch')
             return batch

@@ -45,32 +45,43 @@ class JwtConfig:
         if not set(self.scope_map.values())<={'draft:read','draft:write'}:raise ValueError('invalid_jwt_configuration')
 
 
+import logging
+
+logger=logging.getLogger(__name__)
+
+
 class JwksCache:
-    """Keys by kid. Unknown kids trigger at most one refresh per min_refresh_seconds (no fetch amplification)."""
-    def __init__(self,fetch,*,ttl_seconds=600,min_refresh_seconds=60,clock=time.monotonic):
-        self.fetch=fetch;self.ttl=ttl_seconds;self.min_refresh=min_refresh_seconds;self.clock=clock
-        self.keys={};self.loaded_at=None;self.attempted_at=None;self.lock=threading.Lock()
+    """Keys by kid. Unknown kids trigger at most one refresh per min_refresh_seconds (no fetch amplification);
+    transient fetch failures use a shorter failure_backoff_seconds so recovery is not blocked for a full interval."""
+    def __init__(self,fetch,*,ttl_seconds=600,min_refresh_seconds=60,failure_backoff_seconds=5,clock=time.monotonic):
+        self.fetch=fetch;self.ttl=ttl_seconds;self.min_refresh=min_refresh_seconds
+        self.failure_backoff=failure_backoff_seconds;self.clock=clock
+        self.keys={};self.loaded_at=None;self.attempted_at=None;self.failed_at=None;self.lock=threading.Lock()
 
     def _refresh(self):
         import jwt
         now=self.clock()
         if self.attempted_at is not None and now-self.attempted_at<self.min_refresh:return
-        self.attempted_at=now
-        document=self.fetch()
+        if self.failed_at is not None and now-self.failed_at<self.failure_backoff:return
+        try:
+            document=self.fetch()
+        except Exception as exc:
+            self.failed_at=now
+            logger.warning('jwks_fetch_failed error=%s',type(exc).__name__)
+            return
         keys={}
         for item in document.get('keys',[]) if isinstance(document,dict) else []:
             if not isinstance(item,dict) or not item.get('kid') or item.get('use') not in (None,'sig'):continue
             try:key=jwt.PyJWK(item)
             except Exception:continue
             if key.algorithm_name in ALGORITHMS:keys[item['kid']]=key
-        self.keys=keys;self.loaded_at=now
+        self.keys=keys;self.loaded_at=now;self.attempted_at=now;self.failed_at=None
 
     def get(self,kid):
         with self.lock:
             stale=self.loaded_at is None or self.clock()-self.loaded_at>self.ttl
             if stale or kid not in self.keys:
-                try:self._refresh()
-                except Exception:pass
+                self._refresh()
             return self.keys.get(kid)
 
 
@@ -100,28 +111,44 @@ class JwtAuth:
         token=authorization[7:]
         if len(token)>8192 or token.count('.')!=2:raise ApplicationError('unauthorized',401)
         if role!='doctor':raise ApplicationError('forbidden',403)
+        reason='invalid_token'
         try:
             header=jwt.get_unverified_header(token)
-            if header.get('alg') not in ALGORITHMS or not isinstance(header.get('kid'),str):raise ValueError
+            if header.get('alg') not in ALGORITHMS or not isinstance(header.get('kid'),str):
+                reason='invalid_header';raise ValueError
             key=self.keys.get(header['kid'])
-            if key is None or key.algorithm_name!=header['alg']:raise ValueError
+            if key is None:
+                reason='kid_not_found';raise ValueError
+            if key.algorithm_name!=header['alg']:
+                reason='alg_mismatch';raise ValueError
             now=self.clock().timestamp()
+            reason='decode_failed'
             claims=jwt.decode(token,key.key,algorithms=[header['alg']],audience=self.config.audience,issuer=self.config.issuer,
                               leeway=self.config.leeway_seconds,options={'require':['exp','iat','iss','aud'],'verify_iat':False,'verify_exp':False,'verify_nbf':False})
             exp,iat=claims['exp'],claims['iat']
-            if not all(type(v) in (int,float) for v in (exp,iat)):raise ValueError
-            if exp+self.config.leeway_seconds<=now or iat-self.config.leeway_seconds>now:raise ValueError
-            if 'nbf' in claims and (type(claims['nbf']) not in (int,float) or claims['nbf']-self.config.leeway_seconds>now):raise ValueError
-            if exp-iat>self.config.max_lifetime_seconds:raise ValueError
+            if not all(type(v) in (int,float) for v in (exp,iat)):
+                reason='invalid_timestamps';raise ValueError
+            if exp+self.config.leeway_seconds<=now:
+                reason='token_expired';raise ValueError
+            if iat-self.config.leeway_seconds>now:
+                reason='token_issued_in_future';raise ValueError
+            if 'nbf' in claims and (type(claims['nbf']) not in (int,float) or claims['nbf']-self.config.leeway_seconds>now):
+                reason='token_not_yet_valid';raise ValueError
+            if exp-iat>self.config.max_lifetime_seconds:
+                reason='lifetime_exceeded';raise ValueError
             workspace,doctor=claims.get(self.config.workspace_claim),claims.get(self.config.doctor_claim)
-            if not isinstance(workspace,str) or not isinstance(doctor,str):raise ValueError
+            if not isinstance(workspace,str) or not isinstance(doctor,str):
+                reason='missing_identity_claims';raise ValueError
+            reason='invalid_identity_uuid'
             UUID(workspace);UUID(doctor)
             raw=claims.get(self.config.scope_claim,'')
             granted=raw.split() if isinstance(raw,str) else raw if isinstance(raw,list) and all(isinstance(s,str) for s in raw) else None
-            if granted is None:raise ValueError
+            if granted is None:
+                reason='invalid_scope_claim';raise ValueError
             scopes=frozenset(self.config.scope_map[s] for s in granted if s in self.config.scope_map)
         except ApplicationError:raise
-        except Exception:
+        except Exception as exc:
+            logger.warning('jwt_auth_failed reason=%s error=%s',reason,type(exc).__name__)
             raise ApplicationError('unauthorized',401) from None
         if not scopes:raise ApplicationError('forbidden',403)
         if self.provision is not None and (workspace,doctor) not in self.provisioned:
