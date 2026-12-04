@@ -24,11 +24,11 @@ class Server(ThreadingHTTPServer):
     daemon_threads = True
 
     def __init__(self, address, workflow, accounts, transcriber=None):
+        self.stop_cleanup = threading.Event()
         super().__init__(address, Handler)
         self.workflow, self.accounts = workflow, accounts
         self.transcriber = transcriber or Transcriber()
         self.slots = threading.BoundedSemaphore(16)
-        self.stop_cleanup = threading.Event()
         self.cleaner = threading.Thread(target=self._cleanup, daemon=True)
         self.cleaner.start()
 

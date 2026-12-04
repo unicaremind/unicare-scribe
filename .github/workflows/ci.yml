@@ -12,6 +12,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Open-source hygiene guard
         run: |
+          if git ls-files | grep -iE '\.bak(-|$)|(^|/)\.env$'; then
+            echo "ERROR: Backup or env file tracked in git."
+            exit 1
+          fi
           if git grep -nE '172\.23\.|/home/ecs-user|/Users/[a-zA-Z0-9._-]+/' -- ':!.github/workflows/ci.yml'; then
             echo "ERROR: Private IP or local host path detected."
             exit 1
@@ -19,24 +23,33 @@ jobs:
 
   gates:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-      - run: pip install pyyaml jsonschema setuptools wheel
+          python-version: ${{ matrix.python-version }}
+      - name: Install dev dependencies
+        run: pip install -e ".[dev]" setuptools wheel
       - name: 独立性闸（运行时对 UnicareOS 零依赖）
         run: python3 scripts/check_no_kernel_import.py
       - name: 模板闸（base / overlay / 叠加后仍安全）
         run: python3 scripts/check_template_overlay.py
       - name: prompt 哈希闸
         run: python3 scripts/check_prompt_hash.py
-      - name: 测试
-        run: python3 -m unittest discover -s tests -t tests -v
+      - name: 契约一致性闸
+        run: make contracts
+      - name: 单元测试（覆盖 Core / HTTP / JWT / QC / Memory）
+        run: pytest -q
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: 浏览器脚本语法
-        run: make browser-test
+      - name: 浏览器脚本与审核台 UI 测试
+        run: |
+          make browser-test
+          make test-ui
       - name: 安装包与启动验收
         run: python3 scripts/smoke_package.py
